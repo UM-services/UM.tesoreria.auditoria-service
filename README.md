@@ -21,7 +21,7 @@ hizo qué, cuándo, sobre qué entidad y con qué resultado** en los servicios e
 | `tesoreria-mercadopago` | `REQUEST` HTTP (incluye el webhook de Mercado Pago) y ejecución de los jobs nocturnos | Cola en memoria + HTTP |
 | `tesoreria-guarani` | `REQUEST` de **consulta** (`ACCESS`) a datos personales y académicos | Cola en memoria + HTTP |
 
-Versión actual: **1.0.2** (ver [CHANGELOG.md](CHANGELOG.md)).
+Versión actual: **1.0.3** (ver [CHANGELOG.md](CHANGELOG.md)).
 
 ## Tecnologías
 - Java 25
@@ -62,6 +62,9 @@ los servicios UM). Todo se puede inyectar por variables de entorno:
 | `APP_AUDIT_TOPIC_PARTITIONS` | `3` | Particiones de la DLT (deben coincidir con el topic origen) |
 | `APP_KAFKA_TOPIC_REPLICAS` | `1` | Replication factor de la DLT (según el entorno) |
 | `APP_LOGGING` | `info` | Nivel de log |
+| `APP_DB_POOL_SIZE` | `20` | Conexiones máximas del pool HikariCP |
+| `APP_DB_MIN_IDLE` | `5` | Conexiones idle mínimas que mantiene el pool |
+| `APP_DB_CONNECTION_TIMEOUT_MS` | `30000` | Timeout (ms) para obtener una conexión del pool |
 
 ```yaml
 app:
@@ -91,6 +94,11 @@ spring:
     consul:
       discovery:
         health-check-path: /actuator/health/readiness
+  datasource:
+    hikari:
+      maximum-pool-size: ${APP_DB_POOL_SIZE:20}
+      minimum-idle: ${APP_DB_MIN_IDLE:5}
+      connection-timeout: ${APP_DB_CONNECTION_TIMEOUT_MS:30000}
 ```
 
 ### Base de datos

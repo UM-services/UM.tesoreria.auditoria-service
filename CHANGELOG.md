@@ -5,6 +5,11 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] - 2026-11-28
+
+### Corregido
+- fix: pool HikariCP configurado explícitamente en `bootstrap.yml` (`maximum-pool-size` 20, `minimum-idle` 5 y `connection-timeout` 30 s) para evitar el agotamiento del pool por defecto (10 conexiones) durante las ráfagas de ingesta REST por lote, que derivaba en timeouts de 30 s y reintentos. Los tres valores siguen siendo inyectables por entorno con `APP_DB_POOL_SIZE`, `APP_DB_MIN_IDLE` y `APP_DB_CONNECTION_TIMEOUT_MS`.
+
 ## [1.0.2] - 2026-11-08
 
 ### Corregido
