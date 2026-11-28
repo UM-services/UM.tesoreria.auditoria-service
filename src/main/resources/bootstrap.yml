@@ -52,6 +52,12 @@ spring:
     username: ${app.user}
     password: ${app.password}
     driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      # La ingesta REST recibe ráfagas de lotes durante la campaña de chequeras. El default
+      # de 10 conexiones se agotaba y derivaba en timeouts de 30s + reintentos.
+      maximum-pool-size: ${APP_DB_POOL_SIZE:20}
+      minimum-idle: ${APP_DB_MIN_IDLE:5}
+      connection-timeout: ${APP_DB_CONNECTION_TIMEOUT_MS:30000}
   jpa:
     database-platform: org.hibernate.dialect.MySQLDialect
     hibernate:
