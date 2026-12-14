@@ -2,14 +2,14 @@
 
 [![UM.tesoreria.auditoria-service CI](https://github.com/UM-services/UM.tesoreria.auditoria-service/actions/workflows/maven.yml/badge.svg?branch=main)](https://github.com/UM-services/UM.tesoreria.auditoria-service/actions/workflows/maven.yml)
 ![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-6DB33F?logo=springboot&logoColor=white)
-![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2025.1.4-6DB33F?logo=spring&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-6DB33F?logo=springboot&logoColor=white)
+![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2026.0.0-6DB33F?logo=spring&logoColor=white)
 ![Spring Security](https://img.shields.io/badge/Spring%20Security-6DB33F?logo=springsecurity&logoColor=white)
 ![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-231F20?logo=apachekafka&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-3.10.0-C71A36?logo=apachemaven&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
-![JaCoCo](https://img.shields.io/badge/JaCoCo-0.8.15-C71A36)
+![JaCoCo](https://img.shields.io/badge/JaCoCo-0.8.16-C71A36)
 
 ## Descripción
 Servicio de auditoría del sistema de Tesorería de la Universidad de Mendoza. Registra **quién
@@ -21,22 +21,22 @@ hizo qué, cuándo, sobre qué entidad y con qué resultado** en los servicios e
 | `tesoreria-mercadopago` | `REQUEST` HTTP (incluye el webhook de Mercado Pago) y ejecución de los jobs nocturnos | Cola en memoria + HTTP |
 | `tesoreria-guarani` | `REQUEST` de **consulta** (`ACCESS`) a datos personales y académicos | Cola en memoria + HTTP |
 
-Versión actual: **1.0.3** (ver [CHANGELOG.md](CHANGELOG.md)).
+Versión actual: **1.0.4** (ver [CHANGELOG.md](CHANGELOG.md)).
 
 ## Tecnologías
 - Java 25
-- Spring Boot 4.1.2
-- Spring Cloud 2025.1.4 (Consul discovery)
+- Spring Boot 4.2.0
+- Spring Cloud 2026.0.0 (Consul discovery)
 - Spring Boot Actuator
 - Spring Kafka (declaración de la DLT de auditoría)
 - Maven 3.10.0 (wrapper)
-- MySQL Connector/J 26.10.0
-- SpringDoc OpenAPI 3.1.1
+- MySQL Connector/J 26.10.0 (versión gestionada por el BOM de Spring Boot)
+- SpringDoc OpenAPI 3.3.0
 - Spring Security
 - Lombok
 - Log4j2
 - GitHub Actions (CI/CD con SonarCloud)
-- JaCoCo (cobertura de código)
+- JaCoCo 0.8.16 (cobertura de código)
 
 ## Requisitos previos
 - Java JDK 25 o superior

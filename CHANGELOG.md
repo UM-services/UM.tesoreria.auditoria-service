@@ -5,6 +5,15 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.4] - 2026-12-13
+
+### Cambiado
+- chore(deps): Spring Boot 4.1.2 → 4.2.0 (`spring-boot-starter-parent`) y Spring Cloud 2025.1.4 → 2026.0.0 (`spring-cloud-dependencies`).
+- chore(deps): `springdoc-openapi-starter-webmvc-ui` 3.1.1 → 3.3.0.
+- build: `jacoco-maven-plugin` 0.8.15 → 0.8.16.
+- build: eliminada la versión explícita de `mysql-connector-j` (26.10.0) y la entrada de `dependencyManagement` de `commons-lang3` (3.21.0). Ambas quedan gestionadas por el BOM de Spring Boot 4.2.0, que mantiene las mismas versiones (26.10.0 y 3.21.0) y ya no requiere pin manual.
+- Sin cambios de código, contrato de API, endpoints ni configuración: la actualización es compatible hacia atrás.
+
 ## [1.0.3] - 2026-11-28
 
 ### Corregido
