@@ -21,7 +21,7 @@ hizo qué, cuándo, sobre qué entidad y con qué resultado** en los servicios e
 | `tesoreria-mercadopago` | `REQUEST` HTTP (incluye el webhook de Mercado Pago) y ejecución de los jobs nocturnos | Cola en memoria + HTTP |
 | `tesoreria-guarani` | `REQUEST` de **consulta** (`ACCESS`) a datos personales y académicos | Cola en memoria + HTTP |
 
-Versión actual: **1.0.4** (ver [CHANGELOG.md](CHANGELOG.md)).
+Versión actual: **1.0.5** (ver [CHANGELOG.md](CHANGELOG.md)).
 
 ## Tecnologías
 - Java 25
@@ -139,7 +139,9 @@ mvn spring-boot:run
 ```
 
 ### Docker
+La imagen es runtime-only (no compila dentro de Docker): primero hay que generar el JAR con Maven y luego construir la imagen que lo copia desde `target/`.
 ```bash
+mvn -DskipTests package
 docker build -t um-tesoreria-auditoria .
 docker run -p 8211:8211 -e APP_SERVER=192.168.201.132:3306 um-tesoreria-auditoria
 ```
