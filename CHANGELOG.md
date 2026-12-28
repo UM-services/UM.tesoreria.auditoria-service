@@ -5,6 +5,18 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.5] - 2026-12-27
+
+### Cambiado
+- build: `Dockerfile` convertido en imagen runtime-only (`eclipse-temurin:25-jre-alpine`): ya no compila con Maven dentro de Docker; copia `target/um.tesoreria.auditoria-service.jar` con `--chown=appuser:appgroup` y crea el usuario no privilegiado y `curl` en una sola capa `apk`.
+- build: `.dockerignore` reducido a un contexto mínimo (excluye `src`, `pom.xml`, `sql`, `docs`, `graphify-out`, `.mvn`, archivos de IDE y de entorno) y sólo permite `target/um.tesoreria.auditoria-service.jar` dentro de `target/`.
+- ci: `maven.yml`, `deploy-develop.yml` y `deploy-staging.yml` suben el JAR como artefacto `tesoreria-auditoria-jar` (retención 1 día) y lo descargan en el job `build-image` antes de construir la imagen; en `maven.yml` `build-image` ahora depende de `build-and-analyze` (`needs`).
+- ci: `generate-docs.yml` actualiza `actions/upload-pages-artifact` de v4 a v5.
+- Sin cambios en el código de la aplicación, el contrato HTTP ni la configuración de runtime: la release es compatible hacia atrás.
+
+### Corregido
+- test: `src/test/resources/application.yml` usa una base H2 única por contexto de Spring (`jdbc:h2:mem:testdb_${random.uuid}`) para evitar que el `create-drop` de un contexto vacíe la base de otro en la misma JVM.
+
 ## [1.0.4] - 2026-12-13
 
 ### Cambiado
