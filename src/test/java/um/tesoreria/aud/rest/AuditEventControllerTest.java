@@ -70,7 +70,7 @@ class AuditEventControllerTest {
         String body = objectMapper.writeValueAsString(new AuditBatchRequest(List.of(event(eventId))));
 
         mockMvc.perform(post(BASE + "/lote")
-                        .header("X-API-Key", KEY)
+                        .header("X-API-Key", KEY).header("X-Audit-Service", "tesoreria-core")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isAccepted())
@@ -79,7 +79,7 @@ class AuditEventControllerTest {
                 .andExpect(jsonPath("$.rejected").isEmpty());
 
         mockMvc.perform(post(BASE + "/lote")
-                        .header("X-API-Key", KEY)
+                        .header("X-API-Key", KEY).header("X-Audit-Service", "tesoreria-core")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isAccepted())
@@ -98,7 +98,7 @@ class AuditEventControllerTest {
                 """;
 
         mockMvc.perform(post(BASE + "/lote")
-                        .header("X-API-Key", KEY)
+                        .header("X-API-Key", KEY).header("X-Audit-Service", "tesoreria-core")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest());
@@ -111,7 +111,7 @@ class AuditEventControllerTest {
         String body = objectMapper.writeValueAsString(new AuditBatchRequest(List.of(future)));
 
         mockMvc.perform(post(BASE + "/lote")
-                        .header("X-API-Key", KEY)
+                        .header("X-API-Key", KEY).header("X-Audit-Service", "tesoreria-core")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isAccepted())
@@ -133,7 +133,7 @@ class AuditEventControllerTest {
 
         String body = objectMapper.writeValueAsString(new AuditBatchRequest(List.of(first, second)));
         mockMvc.perform(post(BASE + "/lote")
-                        .header("X-API-Key", KEY)
+                        .header("X-API-Key", KEY).header("X-Audit-Service", "tesoreria-core")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isAccepted());
@@ -189,7 +189,7 @@ class AuditEventControllerTest {
         String body = objectMapper.writeValueAsString(new AuditBatchRequest(List.of(bulkEvent(eventId))));
 
         mockMvc.perform(post(BASE + "/lote")
-                        .header("X-API-Key", KEY)
+                        .header("X-API-Key", KEY).header("X-Audit-Service", "tesoreria-core")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isAccepted())
@@ -222,7 +222,7 @@ class AuditEventControllerTest {
         String body = objectMapper.writeValueAsString(new AuditBatchRequest(List.of(invalid)));
 
         mockMvc.perform(post(BASE + "/lote")
-                        .header("X-API-Key", KEY)
+                        .header("X-API-Key", KEY).header("X-Audit-Service", "tesoreria-core")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isAccepted())

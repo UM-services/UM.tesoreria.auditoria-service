@@ -1,11 +1,12 @@
 stateDiagram-v2
-    [*] --> Recibido: POST /evento o /lote
-    Recibido --> Rechazado: API key inválida
+    [*] --> Recibido: POST /evento o /lote (X-Audit-Service + X-API-Key)
+    Recibido --> Rechazado: Cabecera o API key del emisor inválida
+    Recibido --> Rechazado: Clave del emisor sin configurar
     Recibido --> Validado: Payload válido
     Recibido --> Rechazado: Payload inválido
     Validado --> Almacenado: INSERT append-only
     Validado --> Duplicado: eventId ya existe
-    Almacenado --> Consultado: GET /evento/{eventId}
+    Almacenado --> Consultado: GET con Bearer JWT y permiso auditoria.consultar
     Consultado --> [*]: Respuesta 200
     Duplicado --> [*]: Se omite en el lote
     Rechazado --> [*]: Error 400/401/503

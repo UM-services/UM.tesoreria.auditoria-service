@@ -1,8 +1,8 @@
 flowchart TB
     subgraph DockerHost["Docker Host"]
-        A["um.tesoreria.auditoria-service<br/>puerto 8211"]
+        A["um.tesoreria.auditoria-service<br/>puerto 8211<br/>API keys por emisor + JWT"]
         B["MySQL<br/>tesium_aud<br/>puerto 3306"]
-        C["tesoreria-core<br/>outbox en tesium"]
+        C["tesoreria-core<br/>outbox en tesium<br/>JWKS + permisos"]
         D["tesoreria-mercadopago<br/>cola en memoria"]
         E["tesoreria-guarani<br/>cola en memoria"]
         K["Kafka<br/>tesoreria-audit-evento.DLT"]
@@ -26,6 +26,7 @@ flowchart TB
     A --> B
     A --> F
     A --> K
-    C --> A
-    D --> A
-    E --> A
+    A -->|"JWKS + /permisoEfectivo"| C
+    C -->|"outbox + X-Audit-Service"| A
+    D -->|"X-Audit-Service"| A
+    E -->|"X-Audit-Service"| A

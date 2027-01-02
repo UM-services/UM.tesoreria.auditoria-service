@@ -1,15 +1,21 @@
 flowchart TD
-    A["Request HTTP"] --> B{"¿Ruta de escritura?"}
-    B -->|"Sí"| C{"¿API key configurada?"}
-    C -->|"No"| D["503 Service Unavailable"]
-    C -->|"Sí"| E{"¿X-API-Key válida?"}
-    E -->|"No"| F["401 Unauthorized"]
-    E -->|"Sí"| G{"¿Payload válido?"}
-    B -->|"No"| G
-    G -->|"No"| H["400 Bad Request<br/>ProblemDetail"]
-    G -->|"Sí"| I{"¿Persistencia o consulta exitosa?"}
-    I -->|"Conflicto"| J["409 Conflict<br/>ProblemDetail"]
-    I -->|"No encontrado"| K["404 Not Found<br/>ProblemDetail"]
-    I -->|"Sí"| L{"¿Escritura?"}
-    L -->|"Sí"| M["202 Accepted"]
-    L -->|"No"| N["200 OK"]
+    A["Request HTTP"] --> B{"¿POST de ingesta?<br/>/evento o /evento/lote"}
+    B -->|"Sí"| C{"¿X-Audit-Service válido?"}
+    C -->|"No"| D["401 Unauthorized"]
+    C -->|"Sí"| E{"¿Clave del emisor configurada?"}
+    E -->|"No"| F["503 Service Unavailable"]
+    E -->|"Sí"| G{"¿X-API-Key válida para el emisor?"}
+    G -->|"No"| D
+    G -->|"Sí"| H{"¿Payload válido?"}
+    B -->|"No"| I{"¿Bearer JWT válido?<br/>JWKS + issuer + audiencia"}
+    I -->|"No"| D
+    I -->|"Sí"| J{"¿Permiso auditoria.consultar<br/>o ROLE_SERVICE?"}
+    J -->|"No"| K["403 Forbidden"]
+    J -->|"Sí"| H
+    H -->|"No"| L["400 Bad Request<br/>ProblemDetail"]
+    H -->|"Sí"| M{"¿Persistencia o consulta exitosa?"}
+    M -->|"Conflicto"| N["409 Conflict<br/>ProblemDetail"]
+    M -->|"No encontrado"| O["404 Not Found<br/>ProblemDetail"]
+    M -->|"Sí"| P{"¿Escritura?"}
+    P -->|"Sí"| Q["202 Accepted"]
+    P -->|"No"| R["200 OK"]
