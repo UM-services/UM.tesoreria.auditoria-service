@@ -2,8 +2,13 @@ flowchart TB
     Client["Emisores<br/>core / mercadopago / guarani"]
 
     subgraph Service["um.tesoreria.auditoria-service"]
-        Filter["AuditApiKeyFilter<br/>X-API-Key"]
-        Security["Spring Security"]
+        ApiKey["AuditApiKeyFilter<br/>X-Audit-Service + X-API-Key"]
+        SecurityConfig["SecurityConfiguration<br/>JWKS + audiencia"]
+        Permissive["PermissiveSecurityConfig<br/>sin Basic Auth"]
+        Jwt["JwtAuthenticationFilter<br/>Bearer JWT"]
+        Permiso["PermisoInterceptor<br/>@RequierePermiso"]
+        Evaluator["PermisoEvaluator<br/>caché 60 s"]
+        ServiceToken["ServiceTokenClient<br/>token de servicio"]
         Controller["AuditEventController"]
         Svc["AuditEventService"]
         Mapper["AuditEventMapper<br/>+ AuditPayloadHasher"]
@@ -16,12 +21,21 @@ flowchart TB
         Kafka["Kafka<br/>tesoreria-audit-evento.DLT"]
         Consul["Consul<br/>tesoreria-auditoria-service"]
         Actuator["Actuator<br/>/actuator/health/readiness"]
+        Core["tesoreria-core<br/>JWKS + /permisoEfectivo"]
     end
 
-    Client --> Filter
-    Client --> Security
-    Filter --> Controller
-    Security --> Controller
+    Client -->|"POST ingesta"| ApiKey
+    Client -->|"GET/POST consulta"| Jwt
+    ApiKey --> Controller
+    SecurityConfig -->|"registra"| Jwt
+    SecurityConfig -->|"registra"| Permiso
+    Permissive -.->|"permitAll"| Controller
+    Jwt --> Controller
+    Jwt --> Permiso
+    Permiso --> Evaluator
+    Permiso --> ServiceToken
+    Evaluator -->|"REST con Bearer"| Core
+    ServiceToken -->|"/auth/service-token"| Core
     Controller --> Svc
     Svc --> Mapper
     Svc --> Repo

@@ -10,7 +10,7 @@
     </parent>
     <groupId>ar.edu</groupId>
     <artifactId>um.tesoreria.aud.rest</artifactId>
-    <version>1.0.5</version>
+    <version>2.0.0</version>
     <name>um.tesoreria.aud.rest</name>
     <description>Servicio de auditoría de Tesorería</description>
     <properties>
@@ -105,7 +105,11 @@
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
-    </dependencies>
+            <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-oauth2-jose</artifactId>
+        </dependency>
+</dependencies>
 
     <dependencyManagement>
         <dependencies>

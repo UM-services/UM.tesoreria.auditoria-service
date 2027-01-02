@@ -23,4 +23,9 @@ spring:
 
 # La ingesta exige API key; el valor es sólo para tests.
 app:
-  api-key: test-key
+  api-keys:
+    tesoreria-core: test-key
+    tesoreria-mercadopago: test-mp-key
+    tesoreria-guarani: test-guarani-key
+  security:
+    enabled: false

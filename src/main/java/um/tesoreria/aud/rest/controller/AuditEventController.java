@@ -1,5 +1,6 @@
 package um.tesoreria.aud.rest.controller;
 
+import um.tesoreria.aud.rest.configuration.security.RequierePermiso;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -37,33 +38,39 @@ public class AuditEventController {
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(service.ingest(request));
     }
 
+    @RequierePermiso("auditoria.consultar")
     @GetMapping("/{eventId}")
     public ResponseEntity<AuditEventResponse> get(@PathVariable String eventId) {
         return ResponseEntity.ok(service.get(eventId));
     }
 
+    @RequierePermiso("auditoria.consultar")
     @GetMapping("/correlacion/{correlationId}")
     public ResponseEntity<List<AuditEventResponse>> byCorrelation(@PathVariable String correlationId) {
         return ResponseEntity.ok(service.byCorrelation(correlationId));
     }
 
+    @RequierePermiso("auditoria.consultar")
     @GetMapping("/entidad/{entity}/{entityId}")
     public ResponseEntity<List<AuditEventResponse>> byEntity(@PathVariable String entity,
                                                              @PathVariable String entityId) {
         return ResponseEntity.ok(service.byEntity(entity, entityId));
     }
 
+    @RequierePermiso("auditoria.consultar")
     @GetMapping("/actor/{actorId}")
     public ResponseEntity<List<AuditEventResponse>> byActor(@PathVariable Long actorId) {
         return ResponseEntity.ok(service.byActor(actorId));
     }
 
+    @RequierePermiso("auditoria.consultar")
     @GetMapping("/periodo/{anho}/{mes}")
     public ResponseEntity<PageResponse<AuditEventResponse>> byPeriod(@PathVariable int anho,
                                                                      @PathVariable int mes) {
         return ResponseEntity.ok(service.byPeriod(anho, mes));
     }
 
+    @RequierePermiso("auditoria.consultar")
     @GetMapping("/servicio/{service}/periodo/{anho}/{mes}")
     public ResponseEntity<PageResponse<AuditEventResponse>> byServicePeriod(@PathVariable("service") String serviceName,
                                                                             @PathVariable int anho,
@@ -71,6 +78,7 @@ public class AuditEventController {
         return ResponseEntity.ok(service.byServicePeriod(serviceName, anho, mes));
     }
 
+    @RequierePermiso("auditoria.consultar")
     @PostMapping("/search")
     public ResponseEntity<PageResponse<AuditEventResponse>> search(
             @Valid @RequestBody AuditEventSearchRequest request) {

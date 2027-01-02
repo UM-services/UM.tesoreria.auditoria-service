@@ -3,7 +3,7 @@ sequenceDiagram
     actor Core as tesoreria-core
     participant Outbox as audit_outbox<br/>(tesium)
     participant Sender as AuditOutboxSender
-    participant Filter as AuditApiKeyFilter
+    participant Filter as AuditApiKeyFilter<br/>clave por emisor
     participant Controller as AuditEventController
     participant Service as AuditEventService
     participant DB as MySQL<br/>(tesium_aud)
@@ -11,12 +11,15 @@ sequenceDiagram
     Core->>Outbox: INSERT en la misma transacción del cambio
     loop cada sender-delay-ms
         Sender->>Outbox: claim PENDING (token + lease 60s)
-        Sender->>Filter: POST /api/tesoreria/auditoria/evento/lote<br/>X-API-Key
-        alt Clave ausente o inválida
+        Sender->>Filter: POST /api/tesoreria/auditoria/evento/lote<br/>X-Audit-Service + X-API-Key
+        alt Cabecera inválida o clave del emisor inválida
             Filter-->>Sender: 401 Unauthorized
             Sender->>Outbox: reintento con backoff
-        else Clave válida
-            Filter->>Controller: Continuar request
+        else Clave del emisor sin configurar
+            Filter-->>Sender: 503 Service Unavailable
+            Sender->>Outbox: reintento con backoff
+        else Cabecera y clave válidas
+            Filter->>Controller: Continuar request (ruta de ingesta exenta de JWT)
             Controller->>Service: ingest(AuditBatchRequest)
             Service->>DB: SELECT eventos existentes (idempotencia)
             Service->>DB: INSERT eventos nuevos

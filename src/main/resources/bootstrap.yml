@@ -1,13 +1,16 @@
 app:
   port: ${APP_PORT:8211}
   logging: ${APP_LOGGING:info}
-  server: ${APP_SERVER:192.168.201.132:3306}
+  server: ${APP_SERVER:}
   database: ${APP_DATABASE:tesium_aud}
-  user: ${APP_USER:root}
-  password: ${APP_PASSWORD:root}
-  api_key: ${APP_API_KEY:}
-  swagger_user: ${APP_SWAGGER_USER:admin}
-  swagger_password: ${APP_SWAGGER_PASSWORD:password}
+  user: ${APP_USER:}
+  password: ${APP_PASSWORD:}
+  api-keys:
+    tesoreria-core: ${TESORERIA_AUDIT_KEY_CORE:}
+    tesoreria-mercadopago: ${TESORERIA_AUDIT_KEY_MERCADOPAGO:}
+    tesoreria-guarani: ${TESORERIA_AUDIT_KEY_GUARANI:}
+  swagger_user: ${APP_SWAGGER_USER:}
+  swagger_password: ${APP_SWAGGER_PASSWORD:}
   consul:
     host: ${APP_CONSUL_HOST:consul-service}
     port: ${APP_CONSUL_PORT:8500}
@@ -68,10 +71,6 @@ spring:
         jdbc:
           batch_size: 200
         order_inserts: true
-  security:
-    user:
-      name: ${app.swagger_user}
-      password: ${app.swagger_password}
 
 logging:
   level:
@@ -93,3 +92,9 @@ management:
       probes:
         enabled: true
       show-details: never
+
+springdoc:
+  api-docs:
+    enabled: ${APP_SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${APP_SWAGGER_ENABLED:false}

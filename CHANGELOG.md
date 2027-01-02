@@ -5,6 +5,22 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2027-01-02
+
+### Agregado
+- feat: autenticación JWT para los endpoints de consulta mediante `JwtAuthenticationFilter`, que valida el Bearer JWT contra el JWKS de `tesoreria-core` (`app.security.jwk-set-uri`), el issuer (`app.security.issuer`, default `tesoreria-core`) y la audiencia (`app.security.audiences`, default `tesoreria,tesoreria-auditoria-service`). Se incorpora la dependencia `spring-security-oauth2-jose`.
+- feat: autorización por permiso `auditoria.consultar` en los endpoints de consulta del controller (`@RequierePermiso`, `PermisoInterceptor` y `PermisoEvaluator` con caché de 60 s contra `/permisoEfectivo/usuario/{userId}` de `tesoreria-core`); el rol `ROLE_SERVICE` queda exceptuado.
+- feat: `ServiceTokenClient` para obtener y cachear tokens de servicio (client credentials) desde `/auth/service-token` de `tesoreria-core` según la audiencia del servicio destino.
+- feat: API keys separadas por emisor para la ingesta (`app.api-keys.tesoreria-core`, `tesoreria-mercadopago` y `tesoreria-guarani`, inyectables por `TESORERIA_AUDIT_KEY_CORE`, `TESORERIA_AUDIT_KEY_MERCADOPAGO` y `TESORERIA_AUDIT_KEY_GUARANI`); el emisor se identifica con la cabecera `X-Audit-Service`.
+
+### Cambiado
+- feat!: la ingesta exige `X-Audit-Service` válido además de la `X-API-Key` correspondiente a ese emisor. Cabecera ausente/inválida o clave incorrecta responde `401`; clave del emisor sin configurar responde `503`. Reemplaza la única `APP_API_KEY` compartida.
+- feat!: los endpoints de consulta dejan de ser públicos: requieren Bearer JWT válido y permiso `auditoria.consultar` (`401` sin token o inválido, `403` sin permiso).
+- feat!: `PermissiveSecurityConfig` reemplaza a `SecurityConfig`: se desactiva HTTP Basic (incluida la protección de Swagger), form login y el usuario en memoria; `APP_SWAGGER_USER`/`APP_SWAGGER_PASSWORD` dejan de autenticar.
+- feat: springdoc/Swagger queda deshabilitado por defecto (`APP_SWAGGER_ENABLED=false`); al habilitarlo, las rutas de documentación también exigen Bearer JWT cuando la seguridad está activa.
+- chore(config): `bootstrap.yml` deja de tener defaults de host y credenciales MySQL (`APP_SERVER`, `APP_USER`, `APP_PASSWORD`) y de credenciales de Swagger; deben inyectarse por entorno. Se agregan/usan las propiedades `app.security.enabled` (default `true`), `app.security.jwk-set-uri`, `app.security.issuer`, `app.security.audiences`, `app.core.base-url` y `APP_SERVICE_CLIENT_ID`/`APP_SERVICE_CLIENT_SECRET`.
+- test: la configuración de tests usa `app.api-keys.*` y `app.security.enabled: false`; los tests de ingesta envían `X-Audit-Service: tesoreria-core`.
+
 ## [1.0.5] - 2026-12-27
 
 ### Cambiado

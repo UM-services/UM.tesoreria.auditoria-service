@@ -10,6 +10,7 @@
 ![Maven](https://img.shields.io/badge/Maven-3.10.0-C71A36?logo=apachemaven&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![JaCoCo](https://img.shields.io/badge/JaCoCo-0.8.16-C71A36)
+![JUnit](https://img.shields.io/badge/JUnit-25A162?logo=junit5&logoColor=white)
 
 ## Descripción
 Servicio de auditoría del sistema de Tesorería de la Universidad de Mendoza. Registra **quién
@@ -21,7 +22,7 @@ hizo qué, cuándo, sobre qué entidad y con qué resultado** en los servicios e
 | `tesoreria-mercadopago` | `REQUEST` HTTP (incluye el webhook de Mercado Pago) y ejecución de los jobs nocturnos | Cola en memoria + HTTP |
 | `tesoreria-guarani` | `REQUEST` de **consulta** (`ACCESS`) a datos personales y académicos | Cola en memoria + HTTP |
 
-Versión actual: **1.0.5** (ver [CHANGELOG.md](CHANGELOG.md)).
+Versión actual: **2.0.0** (ver [CHANGELOG.md](CHANGELOG.md)).
 
 ## Tecnologías
 - Java 25
@@ -32,7 +33,7 @@ Versión actual: **1.0.5** (ver [CHANGELOG.md](CHANGELOG.md)).
 - Maven 3.10.0 (wrapper)
 - MySQL Connector/J 26.10.0 (versión gestionada por el BOM de Spring Boot)
 - SpringDoc OpenAPI 3.3.0
-- Spring Security
+- Spring Security (JWT con `spring-security-oauth2-jose`)
 - Lombok
 - Log4j2
 - GitHub Actions (CI/CD con SonarCloud)
@@ -51,11 +52,14 @@ los servicios UM). Todo se puede inyectar por variables de entorno:
 | Variable | Default | Descripción |
 |---|---|---|
 | `APP_PORT` | `8211` | Puerto HTTP |
-| `APP_SERVER` | `192.168.201.132:3306` | Host MySQL |
+| `APP_SERVER` | *(vacío)* | Host MySQL (`host:puerto`); se debe inyectar al desplegar |
 | `APP_DATABASE` | `tesium_aud` | Base de datos de auditoría (separada de `tesium`) |
-| `APP_USER` / `APP_PASSWORD` | `root` / `root` | Credenciales MySQL |
-| `APP_API_KEY` | *(vacío)* | Clave para la ingesta (`X-API-Key`). Sin ella, la escritura responde 503 |
-| `APP_SWAGGER_USER` / `APP_SWAGGER_PASSWORD` | `admin` / `password` | Basic auth de Swagger |
+| `APP_USER` / `APP_PASSWORD` | *(vacíos)* | Credenciales MySQL; se deben inyectar al desplegar |
+| `TESORERIA_AUDIT_KEY_CORE` | *(vacío)* | Clave de ingesta para el emisor `tesoreria-core` (`X-API-Key`) |
+| `TESORERIA_AUDIT_KEY_MERCADOPAGO` | *(vacío)* | Clave de ingesta para el emisor `tesoreria-mercadopago` (`X-API-Key`) |
+| `TESORERIA_AUDIT_KEY_GUARANI` | *(vacío)* | Clave de ingesta para el emisor `tesoreria-guarani` (`X-API-Key`) |
+| `APP_SWAGGER_ENABLED` | `false` | Habilita springdoc/Swagger UI (requiere Bearer JWT si la seguridad está activa) |
+| `APP_SWAGGER_USER` / `APP_SWAGGER_PASSWORD` | *(vacíos)* | Sin efecto: la protección de Swagger ya no usa Basic Auth |
 | `APP_CONSUL_HOST` / `APP_CONSUL_PORT` | `consul-service` / `8500` | Consul |
 | `APP_KAFKA_BOOTSTRAP` | `kafka:9092` | Bootstrap de Kafka usado para declarar la DLT |
 | `APP_AUDIT_DLT_TOPIC` | `tesoreria-audit-evento.DLT` | Nombre de la DLT declarada por el servicio |
@@ -66,16 +70,31 @@ los servicios UM). Todo se puede inyectar por variables de entorno:
 | `APP_DB_MIN_IDLE` | `5` | Conexiones idle mínimas que mantiene el pool |
 | `APP_DB_CONNECTION_TIMEOUT_MS` | `30000` | Timeout (ms) para obtener una conexión del pool |
 
+Propiedades de seguridad (`@Value` en `SecurityConfiguration`, `PermisoEvaluator` y
+`ServiceTokenClient`; se pueden fijar en el entorno de Spring):
+
+| Propiedad | Default | Descripción |
+|---|---|---|
+| `app.security.enabled` | `true` | Activa JWT + `PermisoInterceptor`; `false` lo desactiva (usado en tests) |
+| `app.security.jwk-set-uri` | `http://tesoreria-core-service:8092/api/tesoreria/core/auth/jwks` | JWKS para validar Bearer JWT |
+| `app.security.issuer` | `tesoreria-core` | Issuer esperado del JWT |
+| `app.security.audiences` | `tesoreria,tesoreria-auditoria-service` | Audiencias aceptadas (separadas por coma) |
+| `app.core.base-url` | `http://tesoreria-core-service:8092/api/tesoreria/core` | Base de `tesoreria-core` para `/permisoEfectivo/usuario/{userId}` y `/auth/service-token` |
+| `APP_SERVICE_CLIENT_ID` / `APP_SERVICE_CLIENT_SECRET` | *(vacíos)* | Credenciales de servicio para `ServiceTokenClient` |
+
 ```yaml
 app:
   port: ${APP_PORT:8211}
-  server: ${APP_SERVER:192.168.201.132:3306}
+  server: ${APP_SERVER:}
   database: ${APP_DATABASE:tesium_aud}
-  user: ${APP_USER:root}
-  password: ${APP_PASSWORD:root}
-  api_key: ${APP_API_KEY:}
-  swagger_user: ${APP_SWAGGER_USER:admin}
-  swagger_password: ${APP_SWAGGER_PASSWORD:password}
+  user: ${APP_USER:}
+  password: ${APP_PASSWORD:}
+  api-keys:
+    tesoreria-core: ${TESORERIA_AUDIT_KEY_CORE:}
+    tesoreria-mercadopago: ${TESORERIA_AUDIT_KEY_MERCADOPAGO:}
+    tesoreria-guarani: ${TESORERIA_AUDIT_KEY_GUARANI:}
+  swagger_user: ${APP_SWAGGER_USER:}
+  swagger_password: ${APP_SWAGGER_PASSWORD:}
   consul:
     host: ${APP_CONSUL_HOST:consul-service}
     port: ${APP_CONSUL_PORT:8500}
@@ -99,6 +118,12 @@ spring:
       maximum-pool-size: ${APP_DB_POOL_SIZE:20}
       minimum-idle: ${APP_DB_MIN_IDLE:5}
       connection-timeout: ${APP_DB_CONNECTION_TIMEOUT_MS:30000}
+
+springdoc:
+  api-docs:
+    enabled: ${APP_SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${APP_SWAGGER_ENABLED:false}
 ```
 
 ### Base de datos
@@ -110,7 +135,8 @@ versionado en `sql/` y lo aplica quien despliega:
 mysql -h 192.168.201.132 -u root -p tesium_aud < sql/001_audit_event.sql
 ```
 
-`tesium_aud` es una base **dedicada** (creada el 2026-10-27). El outbox de `tesoreria-core`,
+Al no existir host ni credenciales por defecto, `APP_SERVER`, `APP_USER` y `APP_PASSWORD` deben
+definirse en el entorno de despliegue. `tesium_aud` es una base **dedicada** (creada el 2026-10-27). El outbox de `tesoreria-core`,
 en cambio, vive en `tesium` porque tiene que compartir transacción y conexión con los cambios
 de negocio; `tesium_aud` guarda el evento ya consolidado.
 
@@ -143,26 +169,38 @@ La imagen es runtime-only (no compila dentro de Docker): primero hay que generar
 ```bash
 mvn -DskipTests package
 docker build -t um-tesoreria-auditoria .
-docker run -p 8211:8211 -e APP_SERVER=192.168.201.132:3306 um-tesoreria-auditoria
+docker run -p 8211:8211 -e APP_SERVER=192.168.201.132:3306 -e APP_USER=root -e APP_PASSWORD=root \
+  -e TESORERIA_AUDIT_KEY_CORE=clave-core um-tesoreria-auditoria
 ```
 
 ## Uso
-El servicio expone endpoints REST para la gestión de auditorías. La documentación detallada de la API está disponible (basic auth con `APP_SWAGGER_USER` / `APP_SWAGGER_PASSWORD`) en:
+El servicio expone endpoints REST para la gestión de auditorías. SpringDoc/Swagger está
+**deshabilitado por defecto** (`APP_SWAGGER_ENABLED=false`); con `APP_SWAGGER_ENABLED=true` queda en
+`http://localhost:8211/swagger-ui.html` y, con la seguridad activa, exige un Bearer JWT válido
+(ya no usa Basic Auth con `APP_SWAGGER_USER`/`APP_SWAGGER_PASSWORD`).
 
-```
-http://localhost:8211/swagger-ui.html
-```
+### Seguridad
+
+- **Ingesta:** `AuditApiKeyFilter` exige `X-Audit-Service` con uno de los emisores conocidos
+  (`tesoreria-core`, `tesoreria-mercadopago`, `tesoreria-guarani`) y `X-API-Key` igual a la clave
+  configurada para ese emisor. Cabecera ausente/inválida o clave incorrecta responden `401`; clave
+  del emisor sin configurar responde `503`.
+- **Consulta:** `JwtAuthenticationFilter` exige Bearer JWT válido contra el JWKS de
+  `tesoreria-core` (issuer y audiencia configurables). `PermisoInterceptor` exige el permiso
+  `auditoria.consultar` (resuelto vía `/permisoEfectivo/usuario/{userId}` con caché de 60 s) o el
+  rol `ROLE_SERVICE`. Sin token o inválido responde `401`; sin permiso, `403`.
+- `PermissiveSecurityConfig` desactiva HTTP Basic, form login y CSRF, y no crea usuarios en memoria.
 
 ### Endpoints disponibles
 
-Ingesta (requiere `X-API-Key`):
+Ingesta (requiere `X-Audit-Service` + `X-API-Key` del emisor):
 
 | Método | Path | Descripción |
 |---|---|---|
 | `POST` | `/api/tesoreria/auditoria/evento/lote` | Lote de hasta 500 eventos; idempotente por `eventId` |
 | `POST` | `/api/tesoreria/auditoria/evento/` | Un evento |
 
-Consulta (red interna; JWT pendiente):
+Consulta (requiere Bearer JWT y permiso `auditoria.consultar`; `ROLE_SERVICE` exento):
 
 | Método | Path | Descripción |
 |---|---|---|
@@ -218,8 +256,8 @@ buscador compuesto (`POST /search`) filtra por `level`, `operation`, `outcome`, 
   disponible (`fail-fast` desactivado por defecto): la ingesta REST sigue funcionando.
 - El gateway de tesorería publica la ruta `/api/tesoreria/auditoria/**` → `lb://tesoreria-auditoria-service`.
 - En el compose local corre en el puerto `8211`.
-- Los emisores auditan por defecto (`TESORERIA_AUDIT_MODE=SEND`) y comparten
-  `TESORERIA_AUDIT_API_KEY`.
+- Los emisores auditan por defecto (`TESORERIA_AUDIT_MODE=SEND`) y cada uno declara su identidad
+  con `X-Audit-Service` y su propia clave `X-API-Key`.
 
 ### Activación en los emisores
 
@@ -230,12 +268,13 @@ el compose. Variables relevantes:
 |---|---|---|
 | `TESORERIA_AUDIT_MODE` | `SEND` | `SEND` captura y envía · `LOG` captura y sólo loguea · `OFF` apaga |
 | `TESORERIA_AUDIT_URL` | `http://localhost:8211` | En compose: `http://tesoreria-auditoria-service:8211` |
-| `TESORERIA_AUDIT_API_KEY` | *(vacío)* | Debe coincidir con `APP_API_KEY` de este servicio |
+| `TESORERIA_AUDIT_API_KEY` | *(vacío)* | Debe coincidir con la clave de ese emisor en este servicio (`TESORERIA_AUDIT_KEY_CORE`, `TESORERIA_AUDIT_KEY_MERCADOPAGO` o `TESORERIA_AUDIT_KEY_GUARANI`) |
 
 Si la API key no está configurada, el emisor no inventa nada: `tesoreria-core` deja los eventos
 `PENDING` en `tesium.audit_outbox` (no se pierden) y `mercadopago`/`guarani` llenan su cola y
 empiezan a descartar. En el compose la clave sale de `TESORERIA_AUDIT_API_KEY`
-(default local: `tesoreria-audit-dev`), así que funciona sin configuración adicional.
+(default local: `tesoreria-audit-dev`), así que funciona sin configuración adicional si coincide
+con la clave configurada para ese emisor en el servicio de auditoría.
 
 ## Estructura del proyecto
 ```
@@ -247,7 +286,14 @@ empiezan a descartar. En el compose la clave sale de `TESORERIA_AUDIT_API_KEY`
 │   │   │       │   ├── AuditApiKeyFilter.java
 │   │   │       │   ├── GlobalExceptionHandler.java
 │   │   │       │   ├── KafkaTopicsConfiguration.java
-│   │   │       │   └── SecurityConfig.java
+│   │   │       │   └── security/
+│   │   │       │       ├── JwtAuthenticationFilter.java
+│   │   │       │       ├── PermisoEvaluator.java
+│   │   │       │       ├── PermisoInterceptor.java
+│   │   │       │       ├── PermissiveSecurityConfig.java
+│   │   │       │       ├── RequierePermiso.java
+│   │   │       │       ├── SecurityConfiguration.java
+│   │   │       │       └── ServiceTokenClient.java
 │   │   │       ├── controller/
 │   │   │       ├── dto/
 │   │   │       ├── exception/
